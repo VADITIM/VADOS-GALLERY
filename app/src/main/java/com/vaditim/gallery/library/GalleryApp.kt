@@ -1,5 +1,6 @@
 package com.vaditim.gallery.library
 
+import com.vaditim.gallery.media.MediaItem
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -94,7 +95,7 @@ private val HEADER_ROOM = 56.dp
 private val SETTINGS_BLUR = 6.dp
 
 @Composable
-fun GalleryApp(viewModel: GalleryViewModel = viewModel()) {
+fun GalleryApp(viewModel: GalleryViewModel = viewModel(), onPick: ((MediaItem) -> Unit)? = null) {
     val access by viewModel.access.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
         viewModel.refreshAccess()
@@ -105,14 +106,14 @@ fun GalleryApp(viewModel: GalleryViewModel = viewModel()) {
         if (!access.hasFileAccess) {
             AccessScreen(access)
         } else {
-            Library(viewModel)
+            Library(viewModel, onPick)
         }
     }
 }
 
 // The library: the section on screen under the floating rows, with the sheets, the picker, review and the viewer over it. State lives in the controller; this only lays the layers out and keeps the effects that tie them to the system.
 @Composable
-private fun Library(viewModel: GalleryViewModel) {
+private fun Library(viewModel: GalleryViewModel, onPick: ((MediaItem) -> Unit)?) {
     val content = rememberLibraryContent(viewModel)
     val controller = rememberLibraryController(viewModel)
     val navigation = controller.navigation
@@ -124,7 +125,7 @@ private fun Library(viewModel: GalleryViewModel) {
     // Kept between recompositions and remade only when something it reads changes, so the screens under it can skip when the app recomposes for anything else.
     val screen by remember(content, controller) { derivedStateOf { LibraryScreen(navigation, content, selection, controller.memories) } }
 
-    LibraryEffects(controller, content, screen)
+    LibraryEffects(controller, content, screen, onPick)
 
     // The buttons change colour on the cut, once the outgoing view has left, never while it is still on screen.
     val accentTarget = screen.accentTarget
@@ -248,7 +249,7 @@ private fun Library(viewModel: GalleryViewModel) {
 
 // What ties the library to the system and to time: permissions, orientation, the lock, the secure flag, and letting go of what no longer applies.
 @Composable
-private fun LibraryEffects(controller: LibraryController, content: LibraryContent, screen: LibraryScreen) {
+private fun LibraryEffects(controller: LibraryController, content: LibraryContent, screen: LibraryScreen, onPick: ((MediaItem) -> Unit)?) {
     val navigation = controller.navigation
     val selection = controller.selection
     val viewer = controller.viewer
@@ -319,6 +320,12 @@ private fun LibraryEffects(controller: LibraryController, content: LibraryConten
     }
 
     LaunchedEffect(viewer.request) {
+        val request = viewer.request
+        val picked = request?.let { content.itemsFor(it.source).getOrNull(it.startIndex) }?.takeIf { !it.isVideo }
+        if (onPick != null && picked != null) {
+            viewer.close()
+            return@LaunchedEffect onPick(picked)
+        }
         viewer.animate(content::itemsFor) { id -> screen.folderMemory?.revealItem(screen.gridItems, id) }
     }
 }

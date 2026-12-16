@@ -4,6 +4,7 @@ What changed in each feature version. Planned work is in `.claude/docs/roadmap.m
 
 ## 1.6: thrown into the trash (1.6.0)
 
+- **1.6.4:** the app answers `GET_CONTENT` and `PICK` for images; a photo tapped in that mode goes back to the asking app with a read grant (`MainActivity.returnPicked`), which is how the VADOS Bubble launcher picks its wallpaper.
 - **1.6.3:** the app icon (`design/app-icon/icon.svg`) sits on the V/AS squircle, #181818 ground and #3a3a3a hairline, instead of the square gradient ground.
 - **1.6.2:** holding the Share button sends the photos straight to Blip, without the share sheet; a tap still opens the sheet (`MediaActions.shareToBlip`, `IconButton.onLongClick`).
 - **1.6.1:** an album, location or private group emptied while open closes itself, back to the list it was opened from (`LibraryNavigation.leaveEmptiedFolder`, in `LibraryEffects`); a folder only closes once it has been seen with photos, so a new empty group still opens.

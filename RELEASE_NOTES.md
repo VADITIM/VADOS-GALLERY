@@ -1,4 +1,3 @@
-# 1.6.3
+# 1.6.4
 
-- Holding the Share button sends the photos straight to Blip, without the share sheet. A tap still opens the sheet.
-- New app icon: the cards now sit on the rounded VAD/OS ground shared by every app.
+- Other apps can pick an image from the gallery: the library opens, and the photo you tap goes back to them. The VADOS launcher uses it to choose its wallpaper.

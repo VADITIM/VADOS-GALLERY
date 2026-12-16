@@ -168,6 +168,7 @@ private group, an existing one or a new one named after the album by default.
 - The app answers `ACTION_VIEW` for images and videos, and the camera's `REVIEW` intents, so it can be
   chosen as the default for opening photos.
 - It is registered as an `APP_GALLERY` launcher category.
+- It answers `GET_CONTENT` and `PICK` for images (1.6.4), asked for by the VADOS Bubble launcher's wallpaper Choose: the library opens as usual and a tapped photo goes back to the caller with a read grant instead of opening the viewer (`MainActivity.returnPicked`, `onPick` in `GalleryApp`). Videos still open the viewer.
 - **Samsung Camera's thumbnail may still open Samsung Gallery directly.** If it does, the fallback is to
   disable Samsung Gallery for the user (`adb shell pm disable-user --user 0 com.sec.android.gallery3d`,
   reversible with `pm enable`), which leaves this app as the only handler. To verify on the device
